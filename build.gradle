@@ -79,3 +79,10 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+// Hilfs-Task für CI: gibt den Compile-Classpath aus (für API-Dump)
+tasks.register('printClasspath') {
+	doLast {
+		sourceSets.main.compileClasspath.each { println "CP:" + it }
+	}
+}

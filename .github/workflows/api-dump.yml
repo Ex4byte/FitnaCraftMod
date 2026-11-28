@@ -1,0 +1,20 @@
+name: api-dump
+on: [workflow_dispatch]
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - run: ./gradlew printClasspath -q --no-daemon > cp.txt
+      - run: python3 tools/apidump.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: api
+          path: |
+            api-dump.txt
+            api-classes.txt
