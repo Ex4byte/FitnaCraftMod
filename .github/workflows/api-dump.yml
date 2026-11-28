@@ -1,5 +1,7 @@
 name: api-dump
 on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   dump:
     runs-on: ubuntu-24.04
@@ -12,9 +14,14 @@ jobs:
       - run: chmod +x ./gradlew
       - run: ./gradlew printClasspath -q --no-daemon > cp.txt
       - run: python3 tools/apidump.py
-      - uses: actions/upload-artifact@v7
-        with:
-          name: api
-          path: |
-            api-dump.txt
-            api-classes.txt
+      - name: publish dump to branch
+        run: |
+          mkdir /tmp/out && cp api-dump.txt api-classes.txt /tmp/out/
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan apidump
+          git rm -rf -q . || true
+          cp /tmp/out/* .
+          git add api-dump.txt api-classes.txt
+          git commit -qm "api dump"
+          git push -f origin apidump
