@@ -82,7 +82,8 @@ publishing {
 
 // Hilfs-Task für CI: gibt den Compile-Classpath aus (für API-Dump)
 tasks.register('printClasspath') {
+	def cp = sourceSets.main.compileClasspath
 	doLast {
-		project.sourceSets.main.compileClasspath.files.each { println "CP:" + it }
+		cp.files.each { println "CP:" + it }
 	}
 }
